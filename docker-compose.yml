@@ -1,0 +1,55 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: mysql_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: nest_db
+      MYSQL_USER: user_nest
+      MYSQL_PASSWORD: user_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - nest-network
+
+  api:
+    build: .
+    container_name: nest_api
+    restart: always
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: user_nest
+      DB_PASSWORD: user_password
+      DB_NAME: nest_db
+    ports:
+      - "3000:3000"
+    depends_on:
+      - db
+    networks:
+      - nest-network
+
+  phpmyadmin:
+    image: phpmyadmin
+    container_name: pma_visualizador
+    restart: always
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+      PMA_ARBITRARY: 1
+    ports:
+      - "8080:80"
+    depends_on:
+      - db
+    networks:
+      - nest-network
+
+networks:
+  nest-network:
+    driver: bridge
+
+volumes:
+  mysql_data:
